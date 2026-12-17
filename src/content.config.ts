@@ -8,7 +8,11 @@ const notes = defineCollection({
 	// Type-check frontmatter using a schema
 	schema: ({ image }) => z.object({
 		title: z.string(),
+		// No longer used for layout choice (every note loads KaTeX); kept so
+		// existing frontmatter still validates.
 		uses_katex: z.boolean().optional(),
+		publishDate: z.coerce.date().optional(),
+		updatedDate: z.coerce.date().optional(),
 	}),
 });
 

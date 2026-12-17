@@ -2,40 +2,71 @@
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
 import { SITE_TITLE, SITE_DESCRIPTION } from "../consts";
+import "@fontsource-variable/inter/opsz.css";
 import "../styles/global.css";
+
+interface Props {
+  title?: string;
+  description?: string;
+  /** Column width: "text" for reading (notes), "wide" for index pages. */
+  width?: "text" | "wide";
+}
+
+const { title, description = SITE_DESCRIPTION, width = "text" } = Astro.props;
+const pageTitle = title ? `${title} · ${SITE_TITLE}` : SITE_TITLE;
 ---
 
 <!doctype html>
-<html lang="en" data-theme="retro">
+<html lang="en" data-theme="light">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>{SITE_TITLE}</title>
-    <meta name="description" content={SITE_DESCRIPTION} />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <script is:inline>
-      const storedTheme = localStorage.getItem("theme");
-      if (storedTheme) {
-        document.documentElement.setAttribute("data-theme", storedTheme);
-      }
-
-      // Observe theme changes by daisyui
-      window.addEventListener("DOMContentLoaded", () => {
-        document.querySelectorAll(".theme-controller").forEach((input) => {
-          input.addEventListener("change", (e) => {
-            const newTheme = e.target.value;
-            document.documentElement.setAttribute("data-theme", newTheme);
-            localStorage.setItem("theme", newTheme);
+      // Runs before first paint so the page never flashes the wrong theme.
+      // Stored preference: "auto" (follow the OS), "light" or "dark".
+      // Older values from the previous theme picker (retro, luxury) mean "auto".
+      (function () {
+        var KEY = "theme";
+        var mq = window.matchMedia("(prefers-color-scheme: dark)");
+        function pref() {
+          var p = localStorage.getItem(KEY);
+          return p === "light" || p === "dark" ? p : "auto";
+        }
+        function apply() {
+          var p = pref();
+          var t = p === "auto" ? (mq.matches ? "dark" : "light") : p;
+          var root = document.documentElement;
+          root.setAttribute("data-theme", t);
+          root.setAttribute("data-theme-pref", p);
+          document.querySelectorAll("[data-set-theme]").forEach(function (b) {
+            b.setAttribute("aria-pressed", String(b.getAttribute("data-set-theme") === p));
           });
-        });
-      });
+        }
+        window.__setTheme = function (p) {
+          if (p === "auto") localStorage.removeItem(KEY);
+          else localStorage.setItem(KEY, p);
+          apply();
+        };
+        apply();
+        mq.addEventListener("change", apply);
+        document.addEventListener("DOMContentLoaded", apply);
+      })();
     </script>
   </head>
-  <body
-    class="min-h-screen flex flex-col bg-base-100 text-base-content font-sans"
-  >
+  <body class="min-h-screen flex flex-col">
     <Header />
 
-    <main class="flex-1 w-full max-w-3xl mx-auto px-4 py-8">
+    <main
+      class:list={[
+        "flex-1 w-full mx-auto px-6 pt-14 pb-24 sm:pt-20",
+        width === "wide" ? "max-w-[880px]" : "max-w-[720px]",
+      ]}
+    >
       <slot />
     </main>
 

@@ -15,6 +15,11 @@ export default defineConfig({
   markdown: {
     remarkPlugins: [remarkMath],
     rehypePlugins: [rehypeKatex],
+    // Emit both code themes as CSS variables; global.css picks one per theme.
+    shikiConfig: {
+      themes: { light: "github-light", dark: "github-dark" },
+      defaultColor: false,
+    },
   },
   vite: { plugins: [tailwindcss()] },
 });

@@ -837,7 +837,7 @@ Classifiers / Regressors trained on $D_S$ would fail on $D_T$ [PACS Dataset]
 
 ## Unsupervised Domain Adaptation
 
-Given $$D_S = \{(x_i, y_i)\}_{i=1}^n \mathop{\sim}^{\text{i.i.d}} P_S$$$$D_T = \{(\hat{x_j})\}_{j=1}^m \mathop{\sim}^{\text{i.i.d}} P_T$$$$P_S \neq P_T$$ (Domain-Shift)
+Given $$D_S = \{(x_i, y_i)\}_{i=1}^n \mathop{\sim}^{\text{i.i.d}} P_S$$, $$D_T = \{(\hat{x_j})\}_{j=1}^m \mathop{\sim}^{\text{i.i.d}} P_T$$, $$P_S \neq P_T$$ (Domain-Shift)
 
 **Objective**: Given $D_S$ & $D_T$, learn features/classifier such that it performs well on both source and target data
 

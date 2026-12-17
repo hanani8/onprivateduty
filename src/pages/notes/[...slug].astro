@@ -1,7 +1,6 @@
 ---
 import { type CollectionEntry, getCollection, render } from "astro:content";
-import MathPageLayout from "../../layouts/MathPageLayout.astro"; // for math-heavy pages
-import BlogPost from "../../layouts/BlogPost.astro"; // for regular pages
+import NoteLayout from "../../layouts/NoteLayout.astro";
 
 export async function getStaticPaths() {
   const posts = await getCollection("notes");
@@ -15,11 +14,8 @@ type Props = CollectionEntry<"notes">;
 
 const post = Astro.props;
 const { Content } = await render(post);
-
-// Choose layout based on frontmatter
-const Layout = post.data.uses_katex ? MathPageLayout : BlogPost;
 ---
 
-<Layout {...post.data}>
+<NoteLayout title={post.data.title} publishDate={post.data.publishDate}>
   <Content />
-</Layout>
+</NoteLayout>
