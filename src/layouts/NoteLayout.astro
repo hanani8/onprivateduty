@@ -1,0 +1,73 @@
+---
+/*
+ * One layout for every note. remark-math runs on all Markdown, so any note can
+ * contain $...$; the KaTeX stylesheet is therefore always loaded here, bundled
+ * from the installed katex package so its version matches the renderer
+ * (rehype-katex) exactly and no CDN is involved.
+ */
+import "katex/dist/katex.min.css";
+import PageLayout from "./PageLayout.astro";
+import FormattedDate from "../components/FormattedDate.astro";
+
+interface Props {
+  title: string;
+  created: Date;
+  updated?: Date;
+}
+
+const { title, created, updated } = Astro.props;
+const day = (d: Date) => d.toISOString().slice(0, 10);
+const showUpdated = updated && day(updated) !== day(created);
+---
+
+<PageLayout title={title}>
+  <article>
+    <header class="mb-12 sm:mb-16">
+      <a href="/notes" class="eyebrow mb-3">Notes</a>
+      <h1 class="headline">{title}</h1>
+      <p class="note-dates">
+        <span>Created <FormattedDate date={created} /></span>
+        {showUpdated && <span>Updated <FormattedDate date={updated!} /></span>}
+      </p>
+    </header>
+
+    <div class="prose-k">
+      <slot />
+    </div>
+  </article>
+</PageLayout>
+
+<script>
+  // Display equations wider than the column: fade the clipped edge (CSS), and
+  // drop the fade once the reader has scrolled to the end.
+  function mark(el: Element) {
+    const over = el.scrollWidth > el.clientWidth + 1;
+    el.classList.toggle("is-overflowing", over);
+    el.classList.toggle(
+      "at-end",
+      over && el.scrollLeft + el.clientWidth >= el.scrollWidth - 1,
+    );
+  }
+  const displays = document.querySelectorAll(".katex-display");
+  const ro = new ResizeObserver((entries) => entries.forEach((e) => mark(e.target)));
+  displays.forEach((el) => {
+    ro.observe(el);
+    el.addEventListener("scroll", () => mark(el), { passive: true });
+  });
+
+  // Inline equations that cannot fit the column on this screen get their own
+  // scroll box (.katex-wide); re-checked when the column width changes.
+  const column = document.querySelector(".prose-k");
+  const inline = [...document.querySelectorAll(".prose-k .katex")].filter(
+    (k) => !k.closest(".katex-display"),
+  ) as HTMLElement[];
+  function fitInline() {
+    if (!column) return;
+    const max = column.clientWidth;
+    inline.forEach((k) => {
+      k.classList.remove("katex-wide");
+      if (k.getBoundingClientRect().width > max) k.classList.add("katex-wide");
+    });
+  }
+  if (column) new ResizeObserver(fitInline).observe(column);
+</script>

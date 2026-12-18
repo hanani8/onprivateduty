@@ -3,173 +3,264 @@ import PageLayout from "../../layouts/PageLayout.astro";
 import { getCollection } from "astro:content";
 
 const notes = await getCollection("notes");
-const noteMap = new Map(notes.map((note) => [note.id, note]));
+const byId = new Map(notes.map((n) => [n.id, n.data]));
 
-const pbsrNote = noteMap.get("pbsr");
-const dogNote = noteMap.get("difference_of_gaussians");
-const balanceNote = noteMap.get("balance_and_equanimity");
-const fastaiNote = noteMap.get("fast_ai-chapter_9");
-const stepsToSketchAGraphNote = noteMap.get("steps_to_sketch_a_graph");
-const dbmsNote = noteMap.get("dbms");
-const ganNote = noteMap.get("gan");
+type Link = { label: string; href: string };
+type Item = {
+  title: string;
+  sub?: string;
+  kind: string;
+  /** One link: the title itself is the link. Several: listed under the title. */
+  links: Link[];
+  /** Collection id: the date comes from the note's frontmatter, and the row is
+   *  dropped if that note no longer exists. */
+  note?: string;
+  /** For everything that isn't a note: when the work was made (YYYY-MM-DD,
+   *  earliest evidence). Omit if unknown; the row goes under "Undated". */
+  date?: string;
+  updated?: string;
+};
+
+/*
+ * Dates for non-note items, earliest evidence of the work:
+ *   old site = first commit of the page in hanani8/hanani8.github.io
+ *   repo     = creation date of the linked GitHub repository
+ *   pdf      = the PDF's ModDate
+ */
+const items: Item[] = [
+  {
+    title: "Flow-Matching for Generative Modelling",
+    kind: "PDF",
+    date: "2025-06-11", // first committed here (upper bound)
+    updated: "2026-02-16", // pdf ModDate and last commit
+    links: [{ label: "Notes", href: "/pdf/Flow-Matching.pdf" }],
+  },
+  {
+    title: "Numerical Linear Algebra",
+    kind: "Drive",
+    date: "2025-01-20", // given by the author
+    updated: "2025-04", // given by the author (month only)
+    links: [
+      {
+        label: "Notes",
+        href: "https://drive.google.com/file/d/1Zhjwd8wQD1Nos7oWMWkv3s_4yySRP5QA/view",
+      },
+    ],
+  },
+  {
+    title: "Pre-Deep Learning Computer Vision",
+    kind: "Notes",
+    date: "2024-06-10", // old site: Week-1; Week-3 added 2024-07-05
+    updated: "2024-07-05",
+    links: [
+      { label: "Week 1", href: "/html/CV_Week-1.html" },
+      { label: "Week 2", href: "/html/CV_Week-2.html" },
+      { label: "Week 3", href: "/html/CV_Week-3.html" },
+    ],
+  },
+  {
+    title: "Lyophilization",
+    kind: "Notes",
+    date: "2021-08-26", // old site
+    links: [{ label: "Notes", href: "/html/lyophilization.html" }],
+  },
+  {
+    title: "Profound Sentences on the Concept of Kitsch",
+    kind: "Page",
+    date: "2021-12-19", // old site
+    links: [{ label: "Kitsch", href: "/html/kitsch.html" }],
+  },
+  {
+    title: "Josephus Problem",
+    sub: "Rust on WASM, drawn with raw SVG.",
+    kind: "Demo",
+    date: "2022-06-13", // repo Visualization-of-Josephus-Problem; page on old site 2022-08-25
+    links: [{ label: "Josephus Problem", href: "/html/josephus.html" }],
+  },
+  {
+    title: "Books I own",
+    sub: "An incomplete list of non-academic physical books.",
+    kind: "List",
+    date: "2021-12-10", // old site
+    links: [{ label: "Here", href: "/html/book_shelf.html" }],
+  },
+  {
+    title: "Deep Policy Gradient Methods",
+    kind: "Note",
+    note: "deep-policy-gradient-methods",
+    links: [{ label: "Here", href: "/notes/deep-policy-gradient-methods" }],
+  },
+  {
+    title: "Probability and Statistics",
+    kind: "Note",
+    note: "pbsr",
+    links: [{ label: "Here", href: "/notes/pbsr" }],
+  },
+  {
+    title: "Mathematical Foundations of GANs",
+    kind: "Note",
+    note: "gan",
+    links: [{ label: "Here", href: "/notes/gan" }],
+  },
+  {
+    title: "Gaussian Blur as a Socialist Government",
+    sub: "An intuition for Difference of Gaussians.",
+    kind: "Note",
+    note: "difference_of_gaussians",
+    links: [{ label: "Difference of Gaussians", href: "/notes/difference_of_gaussians" }],
+  },
+  {
+    title: "Balance and Equanimity",
+    sub: "Self-talk.",
+    kind: "Note",
+    note: "balance_and_equanimity",
+    links: [{ label: "Self-Talk", href: "/notes/balance_and_equanimity" }],
+  },
+  {
+    title: "Fast.ai, Chapter 9: Tabular",
+    kind: "Note",
+    note: "fast_ai-chapter_9",
+    links: [{ label: "Tabular", href: "/notes/fast_ai-chapter_9" }],
+  },
+  {
+    title: "Steps to Sketch a Graph",
+    kind: "Note",
+    note: "steps_to_sketch_a_graph",
+    links: [{ label: "Graph", href: "/notes/steps_to_sketch_a_graph" }],
+  },
+  {
+    title: "Database Management Systems",
+    kind: "Note",
+    note: "dbms",
+    links: [{ label: "DBMS", href: "/notes/dbms" }],
+  },
+  {
+    title: "Strong Rank-Revealing QR Decompositions",
+    sub: "A semester spent in Fortran and LAPACK source.",
+    kind: "Slides",
+    date: "2025-04-16", // repo SRRQR-Slides
+    links: [{ label: "Slides", href: "/SRRQR-Slides/index.html" }],
+  },
+  {
+    title: "Data Visualization and Story-Telling",
+    kind: "Project",
+    date: "2024-03-03", // repo Burtin-Anitibiotic-Data-Viz; team_ghee 2024-04-28
+    updated: "2024-04-28",
+    links: [
+      { label: "Quintessential work", href: "https://slides.com/hananibathina/deck/fullscreen" },
+      { label: "Code", href: "https://github.com/hanani8/team_ghee" },
+      { label: "Burtin's Antibiotics", href: "https://hanani8.github.io/Burtin-Anitibiotic-Data-Viz/" },
+      { label: "Burtin code", href: "https://github.com/hanani8/Burtin-Anitibiotic-Data-Viz" },
+      { label: "Burtin poster", href: "/images/burtin-poster.svg" },
+    ],
+  },
+  {
+    title: "Stadiometer",
+    sub: "PCB design, CAD, laser cutting, milling and embedded code to build a height-measuring device from scratch.",
+    kind: "Project",
+    date: "2021-06-01", // Fab Academy 2021 final project (month approximate)
+    links: [
+      {
+        label: "Documentation",
+        href: "https://fabacademy.org/2021/labs/kochi/students/hanani-b/project.html",
+      },
+    ],
+  },
+  {
+    title: "Flagstaff",
+    sub: "A minimalist Indian flagstaff that follows the Flag Code.",
+    kind: "Project",
+    date: "2022-07-29", // dates in the documentation page; on old site 2022-07-30
+    links: [{ label: "Blog", href: "/html/flag.html" }],
+  },
+];
+
+type Row = Item & { when?: Date; last?: Date };
+
+const rows: Row[] = items
+  .filter((i) => !i.note || byId.has(i.note))
+  .map((i) => {
+    const d = i.note ? byId.get(i.note) : undefined;
+    const when = d ? d.created : i.date ? new Date(i.date) : undefined;
+    const last = d ? d.updated : i.updated ? new Date(i.updated) : undefined;
+    return { ...i, when, last };
+  });
+
+// Newest first; group by year; undated last.
+const dated = rows
+  .filter((r) => r.when)
+  .sort((a, b) => b.when!.getTime() - a.when!.getTime());
+const groups: { label: string; rows: Row[] }[] = [];
+for (const r of dated) {
+  const y = String(r.when!.getUTCFullYear());
+  if (groups.at(-1)?.label !== y) groups.push({ label: y, rows: [] });
+  groups.at(-1)!.rows.push(r);
+}
+const undated = rows.filter((r) => !r.when);
+if (undated.length) groups.push({ label: "Undated", rows: undated });
+
+const iso = (d: Date) => d.toISOString().slice(0, 10);
+const monthYear = (d: Date) =>
+  d.toLocaleDateString("en-us", { month: "short", year: "numeric", timeZone: "UTC" });
+const month = (d: Date) =>
+  d.toLocaleDateString("en-us", { month: "short", timeZone: "UTC" });
+const ext = (href: string) =>
+  href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {};
 ---
 
-<PageLayout>
-  <h1 class="text-4xl font-bold mb-4 text-primary">Notes!</h1>
+<PageLayout title="Notes" width="wide">
+  <header class="mb-12 sm:mb-16">
+    <h1 class="headline">Notes</h1>
+    <p class="lede mt-4">Things I worked through, wrote down, or built.</p>
+  </header>
 
-  <ol class="list-decimal pl-5 space-y-3">
-   <li>
-      <a class="text-error hover:underline" href="/pdf/MFGAI.pdf">Notes</a> on Mathematical
-      Foundations of Generative AI
-    </li>
-
-    <li>
-      <a class="text-error hover:underline" href="/pdf/Flow-Matching.pdf">Notes on Flow-Matching for Generative Modelling</a>
-    </li>
-
-
-    <li>
-      <a
-        class="text-success hover:underline"
-        href="https://drive.google.com/file/d/1Zhjwd8wQD1Nos7oWMWkv3s_4yySRP5QA/view"
-        >Notes</a
-      > on Numerical Linear Algebra
-    </li>
-    <li>
-      Pre-Deep Learning Computer Vision Notes:
-      <a class="text-primary hover:underline" href="/html/CV_Week-1.html">
-        Week-1</a
-      >,
-      <a class="text-primary hover:underline" href="/html/CV_Week-2.html">
-        Week-2</a
-      >,
-      <a class="text-primary hover:underline" href="/html/CV_Week-3.html">
-        Week-3</a
-      >
-    </li>
-
-    <li>
-      Lyophilization
-      <a class="text-accent hover:underline" href="/html/lyophilization.html">
-        Notes</a
-      >
-    </li>
-
-    <li>
-      Profound Sentences on the Concept of
-      <a class="text-error hover:underline" href="/html/kitsch.html"
-        ><em> Kitsch</em></a
-      >
-    </li>
-
-    <li>
-      <a class="text-info hover:underline" href="/html/josephus.html"
-        >Josephus Problem</a
-      > using <em>Rust</em>
-      on <strong>WASM</strong> and <code>Raw SVG</code>
-    </li>
-
-    <li>
-      An incomplete list of non-academic physical books I own —
-      <a class="text-warning hover:underline" href="/html/book_shelf.html">
-        Here</a
-      >
-    </li>
-
-    {
-      pbsrNote && (
-        <li>
-          Notes on Probability and Statistics —
-          <a
-            class="text-primary hover:underline"
-            href={`/notes/${pbsrNote.id}`}
-          >
-            {" "}
-            Here
-          </a>
-        </li>
-      )
-    }
-
-    {
-      ganNote && (
-        <li>
-          Mathematical Foundations of GANs —
-          <a class="text-primary hover:underline" href={`/notes/${ganNote.id}`}>
-            {" "}
-            Here
-          </a>
-        </li>
-      )
-    }
-
-    {
-      dogNote && (
-        <li>
-          Gaussian Blur as a Socialist Government — An Intuition for
-          <a class="text-accent hover:underline" href={`/notes/${dogNote.id}`}>
-            {" "}
-            Difference of Gaussians
-          </a>
-        </li>
-      )
-    }
-
-    {
-      balanceNote && (
-        <li>
-          Balance and Equanimity —
-          <a
-            class="text-error hover:underline"
-            href={`/notes/${balanceNote.id}`}
-          >
-            {" "}
-            Self-Talk
-          </a>
-        </li>
-      )
-    }
-
-    {
-      fastaiNote && (
-        <li>
-          Notes on Fast.ai — Chapter 9:
-          <a class="text-info hover:underline" href={`/notes/${fastaiNote.id}`}>
-            {" "}
-            Tabular
-          </a>
-        </li>
-      )
-    }
-
-    {
-      stepsToSketchAGraphNote && (
-        <li>
-          Steps to Sketch a
-          <a
-            class="text-warning hover:underline"
-            href={`/notes/${stepsToSketchAGraphNote.id}`}
-          >
-            {" "}
-            Graph
-          </a>
-        </li>
-      )
-    }
-
-    {
-      dbmsNote && (
-        <li>
-          Database Management Systems —
-          <a
-            class="text-success hover:underline"
-            href={`/notes/${dbmsNote.id}`}
-          >
-            {" "}
-            DBMS
-          </a>
-        </li>
-      )
-    }
-  </ol>
+  {
+    groups.map((g) => (
+      <section class="timeframe" aria-labelledby={`y-${g.label}`}>
+        <h2 class="timeframe-label" id={`y-${g.label}`}>
+          {g.label}
+        </h2>
+        <ul class="rows">
+          {g.rows.map((item) => (
+            <li class="row">
+              <div class="min-w-0">
+                {item.links.length === 1 ? (
+                  <a class="row-title" href={item.links[0].href} {...ext(item.links[0].href)}>
+                    {item.title}
+                  </a>
+                ) : (
+                  <span class="row-title">{item.title}</span>
+                )}
+                {item.sub && <p class="row-sub">{item.sub}</p>}
+                {item.links.length > 1 && (
+                  <p class="row-links">
+                    {item.links.map((l) => (
+                      <a href={l.href} {...ext(l.href)}>
+                        {l.label}
+                      </a>
+                    ))}
+                  </p>
+                )}
+              </div>
+              <div class="row-meta">
+                <span class="row-kind">{item.kind}</span>
+                {item.when && (
+                  <time
+                    class="row-date"
+                    datetime={iso(item.when)}
+                    title={
+                      `Created ${monthYear(item.when)}` +
+                      (item.last ? ` · Updated ${monthYear(item.last)}` : "")
+                    }
+                  >
+                    {month(item.when)}
+                  </time>
+                )}
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))
+  }
 </PageLayout>

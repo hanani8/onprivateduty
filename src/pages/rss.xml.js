@@ -8,9 +8,12 @@ export async function GET(context) {
 		title: SITE_TITLE,
 		description: SITE_DESCRIPTION,
 		site: context.site,
-		items: posts.map((post) => ({
-			...post.data,
-			link: `/notes/${post.id}/`,
-		})),
+		items: posts
+			.sort((a, b) => b.data.created - a.data.created)
+			.map((post) => ({
+				title: post.data.title,
+				pubDate: post.data.created,
+				link: `/notes/${post.id}/`,
+			})),
 	});
 }

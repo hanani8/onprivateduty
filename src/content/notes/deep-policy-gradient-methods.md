@@ -1,8 +1,7 @@
 ---
 title: Deep Policy Gradient Methods
+created: 2026-06-05
 uses_katex: true
-publishDate: 2026-06-05
-updatedDate: 2025-06-05
 ---
 
 # Policy Optimization

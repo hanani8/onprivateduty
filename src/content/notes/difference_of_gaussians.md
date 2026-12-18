@@ -1,5 +1,6 @@
 ---
 title: Difference of Gaussians (DoG)
+created: 2024-06-21
 uses_katex: false
 ---
 
