@@ -1,6 +1,6 @@
 ---
 title: Database Management System
-created: 2025-06-11
+created: 2024-11-15
 uses_katex: true
 ---
 

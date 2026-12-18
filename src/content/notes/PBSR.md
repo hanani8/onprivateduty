@@ -1,6 +1,7 @@
 ---
 title: "Probability, Statistics, and Random Processes"
-created: 2025-06-11
+created: 2025-05-12
+updated: 2025-06-06
 uses_katex: true
 ---
 

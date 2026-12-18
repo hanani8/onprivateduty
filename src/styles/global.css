@@ -574,3 +574,33 @@ a.row-title:hover {
   margin-right: 10px;
   color: var(--hair);
 }
+
+/* ------------------------------------------------------ notes timeframes
+ * Each year is its own section: a large year label over its rows, with a
+ * generous gap before the next year. On wide screens the label sits in a
+ * left gutter and stays pinned while its rows scroll past. */
+
+.timeframe + .timeframe {
+  margin-top: 72px;
+}
+.timeframe-label {
+  font-size: 40px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  margin-bottom: 20px;
+}
+@media (min-width: 900px) {
+  .timeframe {
+    display: grid;
+    grid-template-columns: 150px 1fr;
+    align-items: start;
+  }
+  .timeframe-label {
+    position: sticky;
+    top: 72px;
+    margin: 14px 0 0;
+  }
+}
