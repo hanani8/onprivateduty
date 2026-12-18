@@ -497,6 +497,13 @@ a.row-title:hover {
   font-size: 1.16em;
 }
 
+/* Derivations written one step per line (hard breaks) with inline maths:
+ * fractions and limits make each line tall, so give those rows more air than
+ * running prose gets. */
+.prose-k p:has(> br):has(.katex) {
+  line-height: 2.05;
+}
+
 /* Inline maths cannot break inside brackets, so a long $...$ can be wider than
  * a phone. NoteLayout's script tags those (and only those) with .katex-wide so
  * the equation scrolls inside its own box instead of the whole page. */
