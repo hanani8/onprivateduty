@@ -1,5 +1,6 @@
 ---
 title: Steps to Sketch a Graph
+created: 2025-06-11
 uses_katex: false
 ---
 

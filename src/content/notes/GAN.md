@@ -1,8 +1,7 @@
 ---
 title: "Mathematical Foundations of GANs"
+created: 2025-07-29
 uses_katex: true
-publishDate: 2025-07-29
-updatedDate: 2025-07-29
 ---
 
 # Foundations of GAN

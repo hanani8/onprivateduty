@@ -4,6 +4,15 @@ import { getCollection } from "astro:content";
 
 const notes = await getCollection("notes");
 const ids = new Set(notes.map((n) => n.id));
+const byId = new Map(notes.map((n) => [n.id, n.data]));
+const monthYear = (d: Date) =>
+  d.toLocaleDateString("en-us", { month: "short", year: "numeric", timeZone: "UTC" });
+/** Most recent date for a row: updated if set, else created. */
+const stamp = (item: Item) => {
+  const d = item.note ? byId.get(item.note) : undefined;
+  if (!d) return undefined;
+  return { date: d.updated ?? d.created, label: d.updated ? "Updated" : "Created" };
+};
 
 type Link = { label: string; href: string };
 type Item = {
@@ -182,7 +191,23 @@ const ext = (href: string) =>
               </p>
             )}
           </div>
-          <span class="row-kind">{item.kind}</span>
+          <div class="row-meta">
+            <span class="row-kind">{item.kind}</span>
+            {(() => {
+              const s = stamp(item);
+              return (
+                s && (
+                  <time
+                    class="row-date"
+                    datetime={s.date.toISOString().slice(0, 10)}
+                    title={`${s.label} ${s.date.toISOString().slice(0, 10)}`}
+                  >
+                    {monthYear(s.date)}
+                  </time>
+                )
+              );
+            })()}
+          </div>
         </li>
       ))
     }

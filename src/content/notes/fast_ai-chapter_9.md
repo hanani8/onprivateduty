@@ -1,5 +1,6 @@
 ---
 title: Fast.ai - Chapter 9 - Tabular Data
+created: 2025-06-11
 uses_katex: false
 ---
 

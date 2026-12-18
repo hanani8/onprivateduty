@@ -11,10 +11,13 @@ import FormattedDate from "../components/FormattedDate.astro";
 
 interface Props {
   title: string;
-  publishDate?: Date;
+  created: Date;
+  updated?: Date;
 }
 
-const { title, publishDate } = Astro.props;
+const { title, created, updated } = Astro.props;
+const day = (d: Date) => d.toISOString().slice(0, 10);
+const showUpdated = updated && day(updated) !== day(created);
 ---
 
 <PageLayout title={title}>
@@ -22,13 +25,10 @@ const { title, publishDate } = Astro.props;
     <header class="mb-12 sm:mb-16">
       <a href="/notes" class="eyebrow mb-3">Notes</a>
       <h1 class="headline">{title}</h1>
-      {
-        publishDate && (
-          <p class="mt-4 text-[15px]" style="color: var(--muted)">
-            <FormattedDate date={publishDate} />
-          </p>
-        )
-      }
+      <p class="note-dates">
+        <span>Created <FormattedDate date={created} /></span>
+        {showUpdated && <span>Updated <FormattedDate date={updated!} /></span>}
+      </p>
     </header>
 
     <div class="prose-k">

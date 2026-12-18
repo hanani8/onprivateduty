@@ -1,5 +1,6 @@
 ---
 title: Balance and Equanimity
+created: 2024-03-19
 uses_katex: false
 ---
 
