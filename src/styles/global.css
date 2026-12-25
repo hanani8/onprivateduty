@@ -435,9 +435,20 @@ a.row-title:hover {
   color: var(--shiki-dark);
 }
 
+/* Tables and paragraphs nested in a list item, after a sub-list: give them
+ * the same breathing room they get at the top level. */
+.prose-k li > table {
+  margin-top: 0.9em;
+  margin-bottom: 1.1em;
+}
+.prose-k li > :is(ul, ol) + p {
+  margin-top: 1em;
+}
+
 /* Tables: uppercase muted header over one ink rule, hairline rows. */
 .prose-k table {
   display: block;
+  position: relative; /* clip KaTeX's absolutely positioned MathML copy too */
   max-width: 100%;
   overflow-x: auto;
   border-collapse: collapse;
@@ -454,6 +465,16 @@ a.row-title:hover {
   padding: 0 1.1em 0.6em 0;
   border-bottom: 1px solid var(--ink);
   white-space: nowrap;
+}
+/* The header is uppercased for the label look; maths in it must keep its
+ * case (\bar{n}_i is not \bar{N}_i). */
+.prose-k td .katex {
+  white-space: nowrap; /* λ_KL = 0.001 stays on one line */
+}
+.prose-k th .katex {
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 1.35em;
 }
 .prose-k td {
   padding: 0.7em 1.1em 0.7em 0;
