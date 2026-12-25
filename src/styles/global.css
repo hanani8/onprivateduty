@@ -455,6 +455,16 @@ a.row-title:hover {
   border-bottom: 1px solid var(--ink);
   white-space: nowrap;
 }
+/* The header is uppercased for the label look; maths in it must keep its
+ * case (\bar{n}_i is not \bar{N}_i). */
+.prose-k td .katex {
+  white-space: nowrap; /* λ_KL = 0.001 stays on one line */
+}
+.prose-k th .katex {
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 1.35em;
+}
 .prose-k td {
   padding: 0.7em 1.1em 0.7em 0;
   border-bottom: 1px solid var(--hair);
