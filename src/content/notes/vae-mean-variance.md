@@ -34,7 +34,7 @@ where $p_{\theta}(z)$ is called the prior distribution over $z$, since it is not
 
 **Are we done?**
 
-Not yet. $p_{\theta}(x) = \int_z p_{\theta}(x,z)\,dz$ has to add up over every possible $z$. The decoder is a neural network, so there is no formula for this integral, and computing it numerically takes exponentially more work with every extra dimension of $z$. So $p_{\theta}(x)$ is **intractable**. The posterior $p_{\theta}(z|x) = \frac{p_{\theta}(x,z)}{p_{\theta}(x)}$ has $p_{\theta}(x)$ in its denominator, so it is intractable too.
+Not yet. $p_{\theta}(x) = \int_z p_{\theta}(x,z)\,dz$ has to add up over every possible $z$. The decoder $p(x|z)$ is a neural network, so there is no formula for this integral, and computing it numerically takes exponentially more work with every extra dimension of $z$. So $p_{\theta}(x)$ is **intractable**. The posterior $p_{\theta}(z|x) = \frac{p_{\theta}(x,z)}{p_{\theta}(x)}$ has $p_{\theta}(x)$ in its denominator, so it is intractable too.
 
 A problem is _tractable_ if it can be solved in $O(n^k)$ time for some constant $k$
 
@@ -337,35 +337,35 @@ Let's use EnCodec - the progenitors of the MS-STFT discriminator, and the model 
 	- **A real example: why we need it**:
 		- From the run with $\lambda_{KL} = 0.03$.
 
-| Gradient size $\bar{n}_i$ |      Step 2,500      |      Step 5,000      |     Step 10,000      |
-| :------------------------ | :------------------: | :------------------: | :------------------: |
-| L1                        | $5.0 \times 10^{-5}$ | $5.0 \times 10^{-5}$ | $5.0 \times 10^{-5}$ |
-| Mel                       | $3.3 \times 10^{-3}$ | $2.1 \times 10^{-3}$ | $1.4 \times 10^{-3}$ |
-| Adversarial               | $6.5 \times 10^{-3}$ | $3.4 \times 10^{-2}$ | $1.1 \times 10^{-1}$ |
-| Feature matching          | $2.1 \times 10^{-4}$ | $4.9 \times 10^{-4}$ | $8.2 \times 10^{-4}$ |
+		| Gradient size $\bar{n}_i$ |      Step 2,500      |      Step 5,000      |     Step 10,000      |
+		| :------------------------ | :------------------: | :------------------: | :------------------: |
+		| L1                        | $5.0 \times 10^{-5}$ | $5.0 \times 10^{-5}$ | $5.0 \times 10^{-5}$ |
+		| Mel                       | $3.3 \times 10^{-3}$ | $2.1 \times 10^{-3}$ | $1.4 \times 10^{-3}$ |
+		| Adversarial               | $6.5 \times 10^{-3}$ | $3.4 \times 10^{-2}$ | $1.1 \times 10^{-1}$ |
+		| Feature matching          | $2.1 \times 10^{-4}$ | $4.9 \times 10^{-4}$ | $8.2 \times 10^{-4}$ |
 
-- Between step 2,500 and 10,000 the adversarial gradient grows about 18×, feature matching 4×, and mel shrinks 2.4×.
-- L1 doesn't move at all: the gradient of an absolute value is just ±1, so its size never changes.
+		- Between step 2,500 and 10,000 the adversarial gradient grows about 18×, feature matching 4×, and mel shrinks 2.4×.
+		- L1 doesn't move at all: the gradient of an absolute value is just ±1, so its size never changes.
 
-**What a plain weighted sum would have done** with the same weights: each loss's share of the gradient, against the share the balancer gives it.
+		**What a plain weighted sum would have done** with the same weights: each loss's share of the gradient, against the share the balancer gives it.
 
-| Loss | Step 2,500 | Step 5,000 | Step 10,000 | With the balancer (every step) |
-|:---|:---:|:---:|:---:|:---:|
-| L1 | <0.05% | <0.05% | <0.05% | 1.0% |
-| Mel | 19.8% | 3.0% | 0.6% | 19.8% |
-| Adversarial | 77.6% | 95.6% | 98.7% | 39.6% |
-| Feature matching | 2.5% | 1.4% | 0.7% | 39.6% |
+		| Loss             | Step 2,500 | Step 5,000 | Step 10,000 | With the balancer (every step) |
+		| :--------------- | :--------: | :--------: | :---------: | :----------------------------: |
+		| L1               |   <0.05%   |   <0.05%   |    <0.05%   |              1.0%              |
+		| Mel              |   19.8%    |    3.0%    |     0.6%    |             19.8%              |
+		| Adversarial      |   77.6%    |   95.6%    |    98.7%    |             39.6%              |
+		| Feature matching |    2.5%    |    1.4%    |     0.7%    |             39.6%              |
 
-- By step 10,000 the adversarial loss would be almost the whole gradient, and reconstruction (mel + L1) under 1%.
-- To fix it by hand you'd have to keep changing the weights as training goes.
-- The balancer does that by itself. This is the factor it multiplies each gradient by:
+		- By step 10,000 the adversarial loss would be almost the whole gradient, and reconstruction (mel + L1) under 1%.
+		- To fix it by hand you'd have to keep changing the weights as training goes.
+		- The balancer does that by itself. This is the factor it multiplies each gradient by:
 
-| Scale factor     | Step 2,500 | Step 5,000 | Step 10,000 |
-| :--------------- | :--------: | :--------: | :---------: |
-| L1               |    196     |    196     |     196     |
-| Mel              |     60     |     95     |     145     |
-| Adversarial      |     61     |     12     |      3      |
-| Feature matching |   1,873    |    804     |     481     |
+		| Scale factor     | Step 2,500 | Step 5,000 | Step 10,000 |
+		| :--------------- | :--------: | :--------: | :---------: |
+		| L1               |    196     |    196     |     196     |
+		| Mel              |     60     |     95     |     145     |
+		| Adversarial      |     61     |     12     |      3      |
+		| Feature matching |   1,873    |    804     |     481     |
 
 9. **Data**
 	- English, Hindi and Telugu speech, 2,000 hours each.
@@ -378,12 +378,12 @@ Let's use EnCodec - the progenitors of the MS-STFT discriminator, and the model 
 		- **SI-SDR** (dB, higher is better): how closely the output waveform matches the original, ignoring volume.
 		- **Mel distance** (lower is better): how different the two spectrograms are, on a frequency scale close to human hearing.
 
-| Run | SI-SDR (dB) | Mel distance |
-|---|---|---|
-| Continuous | 16.3 | 0.162 |
-| VAE, $\lambda_{KL} = 0.001$ (collapsed) | 14.8 | 0.188 |
-| VAE, $\lambda_{KL} = 0.01$ | 12.1 | 0.243 |
-| VAE, $\lambda_{KL} = 0.03$ | 10.8 | 0.283 |
+		| Run                                     | SI-SDR (dB) | Mel distance |
+		| --------------------------------------- | ----------- | ------------ |
+		| Continuous                              | 16.3        | 0.162        |
+		| VAE, $\lambda_{KL} = 0.001$ (collapsed) | 14.8        | 0.188        |
+		| VAE, $\lambda_{KL} = 0.01$              | 12.1        | 0.243        |
+		| VAE, $\lambda_{KL} = 0.03$              | 10.8        | 0.283        |
 
 ## The Continuous Bottleneck
 - The encoder's last convolution (kernel=7) makes the latent, and the decoder's first convolution (kernel=7) reads it.
@@ -471,12 +471,12 @@ $$
 - Suspects: KL weight (to force the latent space to be close to $\mathcal{N}(0, \mathcal{I})$) too low, the initialisation of $\mu$ and $\sigma$, and the KL warm-up.
 - 4 short runs (10k steps): KL weight 0.03, 0.1, 0.3, and 0.1 again with $\sigma$ starting at 1.
 
-| Run (10k steps) | SI-SDR (dB) | What happened |
-|---|---|---|
-| $\lambda_{KL} = 0.03$ | 7.3 | real noise, only 2 unused channels |
-| $\lambda_{KL} = 0.1$ | 4.6 | 50 unused channels |
-| $\lambda_{KL} = 0.3$ | 1.9 | 103 unused channels |
-| $\lambda_{KL} = 0.1$, $\sigma$ starts at 1 | 3.3 | 79 unused channels |
+| Run (10k steps)                            | SI-SDR (dB) | What happened                      |
+| ------------------------------------------ | ----------- | ---------------------------------- |
+| $\lambda_{KL} = 0.03$                      | 7.3         | real noise, only 2 unused channels |
+| $\lambda_{KL} = 0.1$                       | 4.6         | 50 unused channels                 |
+| $\lambda_{KL} = 0.3$                       | 1.9         | 103 unused channels                |
+| $\lambda_{KL} = 0.1$, $\sigma$ starts at 1 | 3.3         | 79 unused channels                 |
 
 - As can be seen, pushing the KL weight too hard we see the *other* problem: channels fall back to the prior $\mathcal{N}(0, \mathcal{I})$ and go unused.
 - I did not play with the warm-up length on its own, so that could also help. By warm-up length here, we mean, ramping KL Weight from 0 to the peak value.
@@ -495,13 +495,13 @@ As can be seen, a whole lot of channels go unused in these high KL weight runs. 
 
 ![KL per latent channel for each codec](vae/encodec-vae-channel-kl.png)
 
-| Codec             | Active channels | Unused (KL < 0.01) | $\sigma$ | Spread of the means | Means vs noise (dB) |
-| ----------------- | --------------- | ------------------ | ---------------------- | ------------------- | ------------------- |
-| $\lambda_{KL} = 0.001$ | 128 of 128      | 0                  | 0.011         | 0.61                | 35                  |
-| $\lambda_{KL} = 0.01$ | 69 of 128       | 58                 | 0.17           | 0.85                | 14                  |
-| $\lambda_{KL} = 0.03$ | 55 of 128       | 73                 | 0.30           | 0.85                | 9                   |
-| Pocket TTS        | 32 of 32        | 0                  | 0.12           | 0.92                | 18                  |
-| dots.tts AudioVAE | 128 of 128      | 0                  | 0.31           | 2.17                | 17                  |
+| Codec                  | Active channels | Unused (KL < 0.01) | $\sigma$ | Spread of the means | Means vs noise (dB) |
+| ---------------------- | --------------- | ------------------ | -------- | ------------------- | ------------------- |
+| $\lambda_{KL} = 0.001$ | 128 of 128      | 0                  | 0.011    | 0.61                | 35                  |
+| $\lambda_{KL} = 0.01$  | 69 of 128       | 58                 | 0.17     | 0.85                | 14                  |
+| $\lambda_{KL} = 0.03$  | 55 of 128       | 73                 | 0.30     | 0.85                | 9                   |
+| Pocket TTS             | 32 of 32        | 0                  | 0.12     | 0.92                | 18                  |
+| dots.tts AudioVAE      | 128 of 128      | 0                  | 0.31     | 2.17                | 17                  |
 
 - "Means vs noise" is $20 \log_{10}(\text{spread of the means} / \sigma)$: how big the signal in the latent is next to the noise added to it. 14 dB means 5× bigger, 35 dB means 55× (the noise is invisible).
 - $\sigma$ and spread are medians over the active channels. 

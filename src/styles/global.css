@@ -435,6 +435,16 @@ a.row-title:hover {
   color: var(--shiki-dark);
 }
 
+/* Tables and paragraphs nested in a list item, after a sub-list: give them
+ * the same breathing room they get at the top level. */
+.prose-k li > table {
+  margin-top: 0.9em;
+  margin-bottom: 1.1em;
+}
+.prose-k li > :is(ul, ol) + p {
+  margin-top: 1em;
+}
+
 /* Tables: uppercase muted header over one ink rule, hairline rows. */
 .prose-k table {
   display: block;
