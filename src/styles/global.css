@@ -438,6 +438,7 @@ a.row-title:hover {
 /* Tables: uppercase muted header over one ink rule, hairline rows. */
 .prose-k table {
   display: block;
+  position: relative; /* clip KaTeX's absolutely positioned MathML copy too */
   max-width: 100%;
   overflow-x: auto;
   border-collapse: collapse;

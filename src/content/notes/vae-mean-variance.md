@@ -11,7 +11,7 @@ updated: 2026-12-25
 **What are we doing here?**  
 Trying to learn a representation of the input such that when that representation is given we can bring the original back. But not just this, we'd like to bring the "supposed" original back of any point in this representation space of the input.
 
-In mathematical terms, we are trying to model the $p(x)$ - The True Data Distribution.  
+In mathematical terms, we are trying to model the $p(x)$ - _The True Data Distribution_.  
 If you can model it, you can always sample from it indefinitely, and we have a generative model in our midst.
 
 **How do we do this?**  
@@ -19,33 +19,24 @@ Build another probability distribution $p_{\theta}(x)$ parameterised by paramete
 
 **What the hell is a latent variable model**?
 
-We rely on data-driven methods to help us approximate the true distribution and there could be certain variables that are part of the model (or the generative process), but which we don't observe, and are therefore not part of the dataset. In such scenarios, which are dime-a-dozen, you model the joint distribution of $x, z$, which is $p_{\theta}(x, z)$. 
+We rely on data-driven methods to help us approximate the true distribution and there could be certain variables that are part of the model (or the generative process), but which we don't observe, and are therefore not part of the dataset. In such scenarios, which are dime-a-dozen, you model the joint distribution of $x \text{ and } z$ which is $p_{\theta}(x, z)$. 
 
 And the marginal distribution $p_{\theta}(x)$ is $\int_z p_{\theta}(x, z) dz$
 
-$p_{\theta}(x, z)$, then, is called a latent variable model. 
+$p_{\theta}(x, z)$, then, is called a **latent variable model**. 
 
-Perhaps, the simplest, and most common, latent variable model is one that is specified as factorization with the following structure.
+Perhaps, the simplest, and most common, latent variable model is one that is specified as factorization with the following structure:
 
 $$
 p_{\theta}(x, z) = p_{\theta}(z)p_{\theta}(x|z)
 $$
 where $p_{\theta}(z)$ is called the prior distribution over $z$, since it is not conditioned on any data $x$
 
-**Are we done?**  
-"""  
-Why cannot we just push $p_{\theta}(x,z)$ towards $p(x)$ and call it a day?  
-"""
+**Are we done?**
 
-Not yet. Unfortunately, the integral $\int_z p_{\theta}(x, z) dz$ is **intractable**, thus $p_{\theta}(x)$ is intractable.
+Not yet. $p_{\theta}(x) = \int_z p_{\theta}(x,z)\,dz$ has to add up over every possible $z$. The decoder is a neural network, so there is no formula for this integral, and computing it numerically takes exponentially more work with every extra dimension of $z$. So $p_{\theta}(x)$ is **intractable**. The posterior $p_{\theta}(z|x) = \frac{p_{\theta}(x,z)}{p_{\theta}(x)}$ has $p_{\theta}(x)$ in its denominator, so it is intractable too.
 
-A problem is _tractable_ if it can be solved in $O(n^k)$ time for some constant $k$
-
-Why is it intractable? Because the posterior distributions $p_{\theta}(z|x)$ is intractable. 
-
-$p_{\theta}(z|x) = \frac{p_{\theta}(x, z)}{p_{\theta}(x)}$
-
-$p_{\theta}(x, z)$ is tractable, and if $p_{\theta}(x)$ is tractable so is $p_{\theta}(z|x)$ and vice versa. Both aren't.
+A problem is _tractable_ if it can be solved in $O(n^k)$ time for some constant $k$
 
 **Why is $p_{\theta}(z|x)$ intractable?**
 
@@ -85,7 +76,7 @@ The term comes from the **Calculus of Variations**, a branch of mathematics tha
 
 Maximising the log-likelihood of the marginal.
 
-We know (the derivation and equation numbers follow [Kingma & Welling](https://arxiv.org/abs/1906.02691)),
+We know,
 
 $$
 \begin{align}
