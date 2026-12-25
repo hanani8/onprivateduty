@@ -526,5 +526,3 @@ We need the VAE's encoder to predict $\mu$ and $\sigma$, but it only makes sense
 Good loss curves don't tell you that. We need to check $\sigma$ and the KL per channel.
 
 Also, too little KL weight: $\sigma$ collapses. Too much: channels go unused. Therefore, we must choose the KL weight and the number of channels based on the information density we seek to encode.
-
-What these experiments do *not* yet show is that the VAE latent is more useful than the continuous one. The continuous one still reconstructs best. The benefit has to be tested downstream, for example by training the same TTS model on each.
